@@ -1,6 +1,11 @@
-import { Route, Routes } from "react-router-dom";
-import "../index.css";
+import {
+    createBrowserRouter,
+    createRoutesFromElements,
+    Route,
+    RouterProvider,
+} from "react-router-dom";
 
+import "../index.css";
 import GiftManagementPage from "./components/gifts/GiftManagementPage";
 import Layout from "./components/Layout";
 import CreateEndurancePage from "./pages/CreateEndurancePage";
@@ -15,67 +20,63 @@ import TopPage from "./pages/TopPage";
 
 import { AppProvider } from "@/contexts/apps/AppProvider";
 
+// 1. ルート定義を createBrowserRouter 化する
+const router = createBrowserRouter(
+    createRoutesFromElements(
+        <Route element={<Layout />}>
+            <Route
+                path="/"
+                element={<TopPage />}
+            />
+            <Route
+                path="/gifts"
+                element={<GiftManagementPage />}
+            />
+            <Route
+                path="/enter-endurance"
+                element={<EnterEnduranceTopPage />}
+            />
+            <Route
+                path="/enter-endurance/:unitId"
+                element={<EnterEnduranceDetailPage />}
+            />
+            <Route
+                path="/projects/create/endurance"
+                element={<CreateEndurancePage />}
+            />
+            <Route
+                path="/projects/create/multi-endurance"
+                element={<CreateMultiEndurancePage />}
+            />
+            <Route
+                path="/projects/create/gift-category-endurance"
+                element={<CreateGiftCategoryEndurancePage />}
+            />
+            <Route
+                path="/projects/endurance/:projectId"
+                element={<EnduranceProjectPage />}
+            />
+            <Route
+                path="/projects/multi-endurance/:projectId"
+                element={<MultiEnduranceProjectPage />}
+            />
+            <Route
+                path="/projects/gift-category-endurance/:projectId"
+                element={<GiftCategoryEndurancePage />}
+            />
+            <Route
+                path="*"
+                element={<div>404 - Not Found</div>}
+            />
+        </Route>,
+    ),
+);
+
+// 2. Appコンポーネントで RouterProvider を返す
 const App = () => {
     return (
         <AppProvider>
-            <Routes>
-                <Route element={<Layout />}>
-                    <Route
-                        path="/"
-                        element={<TopPage />}
-                    />
-
-                    <Route
-                        path="/gifts"
-                        element={<GiftManagementPage />}
-                    />
-
-                    <Route
-                        path="/enter-endurance"
-                        element={<EnterEnduranceTopPage />}
-                    />
-
-                    <Route
-                        path="/enter-endurance/:unitId"
-                        element={<EnterEnduranceDetailPage />}
-                    />
-
-                    <Route
-                        path="/projects/create/endurance"
-                        element={<CreateEndurancePage />}
-                    />
-
-                    <Route
-                        path="/projects/create/multi-endurance"
-                        element={<CreateMultiEndurancePage />}
-                    />
-
-                    <Route
-                        path="/projects/create/gift-category-endurance"
-                        element={<CreateGiftCategoryEndurancePage />}
-                    />
-
-                    <Route
-                        path="/projects/endurance/:projectId"
-                        element={<EnduranceProjectPage />}
-                    />
-
-                    <Route
-                        path="/projects/multi-endurance/:projectId"
-                        element={<MultiEnduranceProjectPage />}
-                    />
-
-                    <Route
-                        path="/projects/gift-category-endurance/:projectId"
-                        element={<GiftCategoryEndurancePage />}
-                    />
-
-                    <Route
-                        path="*"
-                        element={<div>404 - Not Found</div>}
-                    />
-                </Route>
-            </Routes>
+            <RouterProvider router={router} />
         </AppProvider>
     );
 };

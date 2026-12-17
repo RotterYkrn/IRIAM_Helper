@@ -38,7 +38,7 @@
     {
       "label": "Dev: Start All",
       "dependsOn": ["Start Supabase (local)", "Start Vite"],
-      "dependsOrder": "parallel"
+      "dependsOrder": "sequence"
     },
     {
       "label": "Dev: Stop All",
