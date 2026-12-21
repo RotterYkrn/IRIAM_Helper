@@ -8,7 +8,7 @@ import { useAppContext } from "@/contexts/apps/useAppContext";
 import type { ProjectType } from "@/domain/projects/tables/Project";
 import { useCreateProject } from "@/hooks/projects/useCreateProject";
 import { cn } from "@/lib/utils";
-import { errorToast } from "@/utils/toast";
+import { errorToast, successToast } from "@/utils/toast";
 
 /** Dialog.Root に渡すプロパティ */
 type Props = {
@@ -21,6 +21,15 @@ type Props = {
         | "destructive"
         | null;
     className?: string;
+};
+
+const DisplayProjectType: Record<ProjectType, string> = {
+    endurance: "耐久企画",
+    "enter-endurance": "入室耐久",
+    "multi-endurance": "耐久企画（複数）",
+    "gift-category-endurance": "ラブカテ耐久",
+    vote: "投票系企画",
+    panel_open: "パネル開け",
 };
 
 /**
@@ -44,13 +53,14 @@ const SelectProjectTypeDialog = ({ variant, className }: Props) => {
     const handleCreate = (type: ProjectType) => {
         create[type].mutate(undefined, {
             onSuccess: (projectId) => {
+                successToast(`${DisplayProjectType[type]}を作成しました`);
                 setOpen(false);
                 setIsOpenSideBar(false);
                 navigate(`/projects/${type}/${projectId}`);
             },
             onError: () => {
                 errorToast(
-                    "企画の作成に失敗しました。時間をおいて再度お試しください。",
+                    "企画の作成に失敗しました。時間をおいて再度お試しください",
                 );
             },
         });

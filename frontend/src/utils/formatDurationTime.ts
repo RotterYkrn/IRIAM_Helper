@@ -10,3 +10,6 @@ export const formatDurationTime = (minutes: number) =>
         ({ hours, minutes }) =>
             `${hours}時間${minutes.toString().padStart(2, "0")}分`,
     );
+
+export const sleep = (ms: number): Promise<void> =>
+    new Promise((resolve) => setTimeout(resolve, ms));

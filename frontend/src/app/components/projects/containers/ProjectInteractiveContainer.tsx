@@ -148,7 +148,10 @@ const ProjectInteractiveContainer = ({
                         setTitle={setTitleState}
                     />
                 ) : (
-                    <Title title={project.title} />
+                    <Title
+                        id={project.id}
+                        title={project.title}
+                    />
                 )}
                 {children}
             </ProjectView.Body>
