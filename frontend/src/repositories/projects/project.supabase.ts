@@ -9,6 +9,7 @@ import {
 } from "@/domain/projects/rpcs/ActivateProject";
 import { DeleteProjectReturnsSchema } from "@/domain/projects/rpcs/DeleteProject";
 import { FinishProjectReturnsSchema } from "@/domain/projects/rpcs/FinishProject";
+import { UpdateTitleReturns } from "@/domain/projects/rpcs/UpdateTitle";
 import { supabase } from "@/lib/supabase";
 import { queryAndDecode } from "@/utils/api";
 
@@ -41,6 +42,17 @@ export const ProjectSupabase = Layer.succeed(
                         Schema.encodeSync(ActivateProjectArgsSchema)(args),
                     ),
                 FinishProjectReturnsSchema,
+            ),
+        updateTitle: (args) =>
+            queryAndDecode(
+                () =>
+                    supabase
+                        .from("projects")
+                        .update({ title: args.title })
+                        .eq("id", args.id)
+                        .select("id, title")
+                        .single(),
+                UpdateTitleReturns,
             ),
         delete: (args) =>
             queryAndDecode(

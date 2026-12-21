@@ -8,6 +8,7 @@ import { GiftCategorySupabase } from "@/repositories/gifts/gift-category.supabas
 import { GiftSupabase } from "@/repositories/gifts/gift.supabase";
 import { MultiEnduranceSupabase } from "@/repositories/multi-endurances/multi-endurance.supabase";
 import { ProjectSupabase } from "@/repositories/projects/project.supabase";
+import { VoteSupabase } from "@/repositories/vote/vote.supabase";
 
 const AppLayer = Layer.mergeAll(
     GiftSupabase,
@@ -17,6 +18,7 @@ const AppLayer = Layer.mergeAll(
     EnduranceSupabase,
     MultiEnduranceSupabase,
     GiftCategoryEnduranceSupabase,
+    VoteSupabase,
     EnterEnduranceSupabase,
 );
 

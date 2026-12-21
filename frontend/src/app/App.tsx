@@ -12,6 +12,7 @@ import EnterEnduranceTopPage from "./pages/EnterEnduranceTopPage";
 import GiftCategoryEndurancePage from "./pages/GiftCategoryEndurancePage";
 import MultiEnduranceProjectPage from "./pages/MultiEnduranceProjectPage";
 import TopPage from "./pages/TopPage";
+import VoteProjectPage from "./pages/VoteProjectPage";
 
 import { AppProvider } from "@/contexts/apps/AppProvider";
 
@@ -46,18 +47,13 @@ const App = () => {
                     />
 
                     <Route
-                        path="/projects/create/multi-endurance"
-                        element={<CreateMultiEndurancePage />}
-                    />
-
-                    <Route
-                        path="/projects/create/gift-category-endurance"
-                        element={<CreateGiftCategoryEndurancePage />}
-                    />
-
-                    <Route
                         path="/projects/endurance/:projectId"
                         element={<EnduranceProjectPage />}
+                    />
+
+                    <Route
+                        path="/projects/create/multi-endurance"
+                        element={<CreateMultiEndurancePage />}
                     />
 
                     <Route
@@ -66,8 +62,18 @@ const App = () => {
                     />
 
                     <Route
+                        path="/projects/create/gift-category-endurance"
+                        element={<CreateGiftCategoryEndurancePage />}
+                    />
+
+                    <Route
                         path="/projects/gift-category-endurance/:projectId"
                         element={<GiftCategoryEndurancePage />}
+                    />
+
+                    <Route
+                        path="/projects/vote/:projectId"
+                        element={<VoteProjectPage />}
                     />
 
                     <Route

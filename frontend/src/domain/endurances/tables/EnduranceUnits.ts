@@ -2,7 +2,7 @@ import { Schema } from "effect";
 
 import {
     ProjectIdSchema,
-    type ProjectSchema,
+    type ProjectId,
 } from "@/domain/projects/tables/Project";
 import type { Database } from "@/lib/database.types";
 
@@ -14,15 +14,18 @@ export type EnduranceUnitsEncoded = Readonly<
 export const EnduranceUnitIdSchema = Schema.UUID.pipe(
     Schema.brand("EnduranceUnitId"),
 );
+export type EnduranceUnitId = typeof EnduranceUnitIdSchema.Type;
 
 export const EnduranceUnitPositionSchema = Schema.NonNegativeInt;
+export type EnduranceUnitPosition = typeof EnduranceUnitPositionSchema.Type;
 
 export const EnduranceUnitLabelSchema = Schema.String.pipe(
     Schema.minLength(1, {
-        message: () => "1文字以上入力してください",
+        message: () => "1文字以上入力してください",
     }),
     Schema.brand("EnduranceUnitLabel"),
 );
+export type EnduranceUnitLabel = typeof EnduranceUnitLabelSchema.Type;
 
 export const EnduranceTargetCountSchema = Schema.Number.pipe(
     Schema.nonNegative({
@@ -30,17 +33,19 @@ export const EnduranceTargetCountSchema = Schema.Number.pipe(
     }),
     Schema.brand("EnduranceTargetCount"),
 );
+export type EnduranceTargetCount = typeof EnduranceTargetCountSchema.Type;
 
 export const EnduranceCurrentCountSchema = Schema.Number;
+export type EnduranceCurrentCount = typeof EnduranceCurrentCountSchema.Type;
 
 /** {@link EnduranceUnitsSchema} */
 export type EnduranceUnits = Readonly<{
-    id: typeof EnduranceUnitIdSchema.Type;
-    project_id: typeof ProjectSchema.Type.id;
-    position: typeof EnduranceUnitPositionSchema.Type;
-    label: typeof EnduranceUnitLabelSchema.Type;
-    target_count: typeof EnduranceTargetCountSchema.Type;
-    current_count: typeof EnduranceCurrentCountSchema.Type;
+    id: EnduranceUnitId;
+    project_id: ProjectId;
+    position: EnduranceUnitPosition;
+    label: EnduranceUnitLabel;
+    target_count: EnduranceTargetCount;
+    current_count: EnduranceCurrentCount;
     created_at: Date;
     updated_at: Date;
 }>;

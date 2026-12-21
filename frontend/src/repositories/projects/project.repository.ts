@@ -1,4 +1,4 @@
-import { Effect, Chunk, Context } from "effect";
+import { Chunk, Context, Effect } from "effect";
 
 import type { ProjectDto } from "@/domain/projects/dto/ProjectDto";
 import type {
@@ -13,6 +13,10 @@ import type {
     FinishProjectArgs,
     FinishProjectReturns,
 } from "@/domain/projects/rpcs/FinishProject";
+import type {
+    UpdateTitleArgs,
+    UpdateTitleReturns,
+} from "@/domain/projects/rpcs/UpdateTitle";
 
 export interface ProjectRepository {
     readonly getAll: () => Effect.Effect<Chunk.Chunk<ProjectDto>, Error>;
@@ -22,6 +26,9 @@ export interface ProjectRepository {
     readonly finish: (
         args: FinishProjectArgs,
     ) => Effect.Effect<FinishProjectReturns, Error>;
+    readonly updateTitle: (
+        args: UpdateTitleArgs,
+    ) => Effect.Effect<UpdateTitleReturns, Error>;
     readonly delete: (
         args: DeleteProjectArgs,
     ) => Effect.Effect<DeleteProjectReturns, Error>;

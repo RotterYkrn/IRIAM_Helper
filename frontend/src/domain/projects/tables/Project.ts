@@ -25,10 +25,12 @@ export const ProjectTypeSchema = Schema.String.pipe(
             "endurance",
             "multi-endurance",
             "gift-category-endurance",
+            "vote",
             "panel_open",
         ),
     ),
 );
+export type ProjectType = typeof ProjectTypeSchema.Type;
 
 /**
  * 企画のステータス
@@ -40,25 +42,27 @@ export const ProjectTypeSchema = Schema.String.pipe(
 export const ProjectStatusSchema = Schema.String.pipe(
     Schema.compose(Schema.Literal("scheduled", "active", "finished")),
 );
+export type ProjectStatus = typeof ProjectStatusSchema.Type;
 
 export const ProjectTitleSchema = Schema.String.pipe(
     Schema.minLength(1, {
-        message: () => "1文字以上入力してください",
+        message: () => "1文字以上入力してください",
     }),
     Schema.brand("ProjectTitle"),
 );
+export type ProjectTitle = typeof ProjectTitleSchema.Type;
 
 /** {@link ProjectSchema} */
 export type Project = Readonly<{
-    id: typeof ProjectIdSchema.Type;
+    id: ProjectId;
 
     /** {@link ProjectTypeSchema} */
-    type: typeof ProjectTypeSchema.Type;
+    type: ProjectType;
 
     /** {@link ProjectStatusSchema} */
-    status: typeof ProjectStatusSchema.Type;
+    status: ProjectStatus;
 
-    title: typeof ProjectTitleSchema.Type;
+    title: ProjectTitle;
 
     created_at: Date;
 

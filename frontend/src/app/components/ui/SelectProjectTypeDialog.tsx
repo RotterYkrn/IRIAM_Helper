@@ -5,7 +5,10 @@ import { useNavigate } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
 import { useAppContext } from "@/contexts/apps/useAppContext";
+import type { ProjectType } from "@/domain/projects/tables/Project";
+import { useCreateProject } from "@/hooks/projects/useCreateProject";
 import { cn } from "@/lib/utils";
+import { errorToast } from "@/utils/toast";
 
 /** Dialog.Root に渡すプロパティ */
 type Props = {
@@ -31,10 +34,26 @@ const SelectProjectTypeDialog = ({ variant, className }: Props) => {
     const [open, setOpen] = useState(false);
     const [step, setStep] = useState<"main" | "endurance-detail">("main");
     const navigate = useNavigate();
+    const create = useCreateProject();
 
     const handleTriggerClick = () => {
         setStep("main");
         setOpen(true);
+    };
+
+    const handleCreate = (type: ProjectType) => {
+        create[type].mutate(undefined, {
+            onSuccess: (projectId) => {
+                setOpen(false);
+                setIsOpenSideBar(false);
+                navigate(`/projects/${type}/${projectId}`);
+            },
+            onError: () => {
+                errorToast(
+                    "企画の作成に失敗しました。時間をおいて再度お試しください。",
+                );
+            },
+        });
     };
 
     const handleSelect = (type: string) => {
@@ -84,6 +103,15 @@ const SelectProjectTypeDialog = ({ variant, className }: Props) => {
                                 >
                                     耐久企画
                                     <ChevronRight className="absolute right-2" />
+                                </Button>
+
+                                <Button
+                                    variant={"outline"}
+                                    size={"lg"}
+                                    className="relative border-black"
+                                    onClick={() => handleCreate("vote")}
+                                >
+                                    投票系
                                 </Button>
 
                                 <Button
