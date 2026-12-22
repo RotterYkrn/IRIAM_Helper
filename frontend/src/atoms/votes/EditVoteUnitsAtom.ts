@@ -70,8 +70,8 @@ export const newLabelAtom = atom(
     },
 );
 
-export const isValidNewLabelAtom = atom((get) =>
-    pipe(get(newLabelAtom).valid, Option.isSome),
+export const validNewLabelAtom = atom((get) =>
+    pipe(baseNewLabelAtom, get, (state) => state.valid, Option.getOrNull),
 );
 
 export const createVoteUnitAtom = atom(null, (_, set, input: string) => {

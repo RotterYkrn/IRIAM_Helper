@@ -1,25 +1,19 @@
 import { Chunk } from "effect";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
-import { ArrowDown, ArrowUp, Plus, Trash } from "lucide-react";
+import { Loader2, SendHorizonal } from "lucide-react";
 import { useEffectEvent, useLayoutEffect } from "react";
 
 import ProjectInteractiveContainer from "../projects/containers/ProjectInteractiveContainer";
 import InputField from "../ui/InputField";
 
+import VoteUnitRow from "./VoteUnitRow";
+
+import { initEditVoteAtom } from "@/atoms/votes/EditVoteAtom";
 import {
-    initEditVoteAtom,
-    isValidEditVoteAtom,
-    validEditVoteAtom,
-} from "@/atoms/votes/EditVoteAtom";
-import {
-    createVoteUnitAtom,
-    deleteVoteUnitAtom,
-    editVoteLabelAtom,
-    editVoteUnitsAtom,
     initNewLabelAtom,
-    isValidNewLabelAtom,
     moveVoteUnitPositionAtom,
     newLabelAtom,
+    validNewLabelAtom,
 } from "@/atoms/votes/EditVoteUnitsAtom";
 import { Button } from "@/components/ui/button";
 import {
@@ -32,24 +26,20 @@ import {
 } from "@/components/ui/table";
 import type { EnduranceUnitId } from "@/domain/endurances/tables/EnduranceUnits";
 import type { VoteProjectDto } from "@/domain/vote/dto/VoteProjectDto";
-import { errorToast } from "@/utils/toast";
+import { useVoteProjectMutation } from "@/hooks/votes/useVoteProjectMutation";
 
 type Props = {
     data: VoteProjectDto;
 };
 
 const VoteProjectLayout = ({ data }: Props) => {
-    const editUnits = useAtomValue(editVoteUnitsAtom);
-    const validEditState = useAtomValue(validEditVoteAtom);
+    const { createUnit } = useVoteProjectMutation();
+
     const initEditUnits = useSetAtom(initEditVoteAtom);
     const [newLabel, setNewLabel] = useAtom(newLabelAtom);
     const initNewLabel = useSetAtom(initNewLabelAtom);
-    const isValidNewLabel = useAtomValue(isValidNewLabelAtom);
-    const createUnit = useSetAtom(createVoteUnitAtom);
-    const editLabel = useSetAtom(editVoteLabelAtom);
-    const deleteUnit = useSetAtom(deleteVoteUnitAtom);
+    const validNewLabel = useAtomValue(validNewLabelAtom);
     const moveUnit = useSetAtom(moveVoteUnitPositionAtom);
-    const isValidState = useAtomValue(isValidEditVoteAtom);
 
     const initEvent = useEffectEvent(() =>
         initEditUnits({
@@ -62,33 +52,32 @@ const VoteProjectLayout = ({ data }: Props) => {
         initEvent();
     }, [data]);
 
-    const onSave = async () => {
-        if (!validEditState) {
-            errorToast(`無効なフィールドがあります`);
-            return;
-        }
-    };
+    const units = data.units;
 
     const handleAddUnit = () => {
-        if (isValidNewLabel) {
-            createUnit(newLabel.input);
-            initNewLabel();
+        if (!validNewLabel) {
+            return;
         }
+
+        createUnit.mutate(
+            {
+                project_id: data.id,
+                position: units.length,
+                label: validNewLabel,
+            },
+            {
+                onSuccess: () => {
+                    initNewLabel();
+                },
+            },
+        );
     };
 
     const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-        if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && isValidNewLabel) {
+        if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
             e.preventDefault();
             handleAddUnit();
         }
-    };
-
-    const handleEditLabel = (id: EnduranceUnitId, input: string) => {
-        editLabel(id, input);
-    };
-
-    const handleDeleteUnit = (id: EnduranceUnitId) => {
-        deleteUnit(id);
     };
 
     const handleMoveUnit = (id: EnduranceUnitId, newPosition: number) => {
@@ -107,6 +96,7 @@ const VoteProjectLayout = ({ data }: Props) => {
                     value={newLabel.input}
                     error={newLabel.error}
                     placeholder="候補を追加..."
+                    disabled={createUnit.isPending}
                     setValue={(value) => setNewLabel(value)}
                     onKeyDown={handleKeyDown}
                 />
@@ -115,10 +105,14 @@ const VoteProjectLayout = ({ data }: Props) => {
                         size={"icon"}
                         className="bg-sky-500 hover:bg-sky-500/80
                             disabled:bg-gray-400"
-                        disabled={!isValidNewLabel}
+                        disabled={!validNewLabel}
                         onClick={handleAddUnit}
                     >
-                        <Plus />
+                        {createUnit.isPending ? (
+                            <Loader2 className="animate-spin" />
+                        ) : (
+                            <SendHorizonal />
+                        )}
                     </Button>
                     <span
                         className="absolute top-full left-1/2 -translate-x-1/2
@@ -165,72 +159,13 @@ const VoteProjectLayout = ({ data }: Props) => {
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                            {Chunk.isNonEmpty(editUnits) ? (
-                                Chunk.map(editUnits, (unit) => (
-                                    <TableRow
+                            {Chunk.isNonEmpty(units) ? (
+                                Chunk.map(units, (unit) => (
+                                    <VoteUnitRow
                                         key={unit.id}
-                                        className="border-pink-200"
-                                    >
-                                        <TableCell className="text-center">
-                                            {unit.position + 1}
-                                        </TableCell>
-                                        <TableCell>
-                                            {/* {unit.label.input} */}
-                                            <InputField
-                                                value={unit.label.input}
-                                                error={unit.label.error}
-                                                setValue={(value) =>
-                                                    handleEditLabel(
-                                                        unit.id,
-                                                        value,
-                                                    )
-                                                }
-                                                className="text-left"
-                                            />
-                                        </TableCell>
-                                        <TableCell className="text-center">
-                                            <Button
-                                                variant="ghost"
-                                                size="icon-sm"
-                                                disabled={unit.position === 0}
-                                                onClick={() =>
-                                                    handleMoveUnit(
-                                                        unit.id,
-                                                        unit.position - 1,
-                                                    )
-                                                }
-                                            >
-                                                <ArrowUp />
-                                            </Button>
-                                            <Button
-                                                variant="ghost"
-                                                size="icon-sm"
-                                                disabled={
-                                                    unit.position ===
-                                                    editUnits.length - 1
-                                                }
-                                                onClick={() =>
-                                                    handleMoveUnit(
-                                                        unit.id,
-                                                        unit.position + 1,
-                                                    )
-                                                }
-                                            >
-                                                <ArrowDown />
-                                            </Button>
-                                            <Button
-                                                variant="ghost"
-                                                size="icon-sm"
-                                                className="hover:text-white
-                                                    hover:bg-destructive"
-                                                onClick={() =>
-                                                    handleDeleteUnit(unit.id)
-                                                }
-                                            >
-                                                <Trash />
-                                            </Button>
-                                        </TableCell>
-                                    </TableRow>
+                                        unit={unit}
+                                        length={units.length}
+                                    />
                                 ))
                             ) : (
                                 <TableRow>

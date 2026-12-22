@@ -1,17 +1,12 @@
-import { useAtom } from "jotai";
-import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import ProjectView from "../../ui/ProjectView";
-import TitleInput from "../../ui/TitleInput";
 
 import Title from "@/app/components/ui/Title";
-import { editTitleAtom } from "@/atoms/projects/EditTitleAtom";
 import { useProjectContext } from "@/contexts/projects/useProjectContext";
 import { useActivateProject } from "@/hooks/projects/useActivateProject";
 import { useDeleteProject } from "@/hooks/projects/useDeleteProject";
 import { useFinishProject } from "@/hooks/projects/useFinishProject";
-import { useUpdateTitle } from "@/hooks/projects/useUpdateTitle";
 import { errorToast, successToast } from "@/utils/toast";
 
 type Props = {
@@ -32,11 +27,7 @@ const ProjectInteractiveContainer = ({
     const { project } = useProjectContext();
     const { activate, isActivating } = useActivateProject();
     const { finish, isFinishing } = useFinishProject();
-    const updateTitle = useUpdateTitle();
     const { delete: deleteProject, isDeleting } = useDeleteProject();
-
-    const [isEditTitle, setIsEditTitle] = useState(false);
-    const [titleState, setTitleState] = useAtom(editTitleAtom);
 
     const onActivate = () => {
         if (
@@ -142,17 +133,10 @@ const ProjectInteractiveContainer = ({
             </ProjectView.Action>
 
             <ProjectView.Body>
-                {isEditTitle ? (
-                    <TitleInput
-                        titleState={titleState}
-                        setTitle={setTitleState}
-                    />
-                ) : (
-                    <Title
-                        id={project.id}
-                        title={project.title}
-                    />
-                )}
+                <Title
+                    id={project.id}
+                    title={project.title}
+                />
                 {children}
             </ProjectView.Body>
         </ProjectView>

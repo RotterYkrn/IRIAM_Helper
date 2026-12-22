@@ -1,31 +1,57 @@
-import { ArrowDown, ArrowUp, Trash } from "lucide-react";
+import { ArrowDown, ArrowUp, Pencil, Trash } from "lucide-react";
+import { useState } from "react";
 
-import { type EditVoteUnit } from "@/atoms/votes/EditVoteUnitsAtom";
+import InputField from "../ui/InputField";
+
 import { Button } from "@/components/ui/button";
 import { TableCell, TableRow } from "@/components/ui/table";
+import type { VoteUnitDto } from "@/domain/vote/dto/VoteProjectDto";
 
 const VoteUnitRow = ({
     unit,
     length,
 }: {
-    unit: EditVoteUnit;
+    unit: VoteUnitDto;
     length: number;
 }) => {
+    const [isEditLabel, setIsEditLabel] = useState(false);
+
     return (
         <TableRow
             key={unit.id}
             className="border-pink-200"
         >
             <TableCell className="text-center">{unit.position + 1}</TableCell>
-            <TableCell>{unit.label.input}</TableCell>
+            <TableCell>
+                {isEditLabel ? (
+                    <InputField
+                        value={""}
+                        error={""}
+                        setValue={() => {}}
+                        className="text-left"
+                    />
+                ) : (
+                    <div className="group inline-flex items-end">
+                        {unit.label}
+                        <Button
+                            variant="ghost"
+                            size="icon-xs"
+                            onClick={() => setIsEditLabel(true)}
+                            className="opacity-0 text-muted-foreground
+                                hover:bg-transparent group-hover:opacity-100
+                                transition-opacity duration-200"
+                        >
+                            <Pencil />
+                        </Button>
+                    </div>
+                )}
+            </TableCell>
             <TableCell className="text-center">
                 <Button
                     variant="ghost"
                     size="icon-sm"
                     disabled={unit.position === 0}
-                    // onClick={() =>
-                    //     createUnit(unit.label.input)
-                    // }
+                    // onClick={() => handleMoveUnit(unit.id, unit.position - 1)}
                 >
                     <ArrowUp />
                 </Button>
@@ -33,9 +59,7 @@ const VoteUnitRow = ({
                     variant="ghost"
                     size="icon-sm"
                     disabled={unit.position === length - 1}
-                    // onClick={() =>
-                    //     createUnit(unit.label.input)
-                    // }
+                    // onClick={() => handleMoveUnit(unit.id, unit.position + 1)}
                 >
                     <ArrowDown />
                 </Button>
@@ -43,7 +67,7 @@ const VoteUnitRow = ({
                     variant="ghost"
                     size="icon-sm"
                     className="hover:text-white hover:bg-destructive"
-                    // onClick={() => deleteUnit()}
+                    // onClick={() => handleDeleteUnit(unit.id)}
                 >
                     <Trash />
                 </Button>

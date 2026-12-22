@@ -6,6 +6,14 @@ import type {
     CreateVoteProjectArgs,
     CreateVoteProjectReturns,
 } from "@/domain/vote/rpcs/CreateVoteProject";
+import type {
+    CreateVoteUnitArgs,
+    CreateVoteUnitReturns,
+} from "@/domain/vote/rpcs/CreateVoteUnit";
+import type {
+    UpdateVoteUnitLabelArgs,
+    UpdateVoteUnitLabelReturn,
+} from "@/domain/vote/rpcs/UpdateVoteUnitLabel";
 
 export interface VoteRepository {
     readonly getById: (
@@ -14,9 +22,12 @@ export interface VoteRepository {
     readonly create: (
         args: CreateVoteProjectArgs,
     ) => Effect.Effect<CreateVoteProjectReturns, Error>;
-    // readonly update: (
-    //     args: UpdateVoteProjectArgs,
-    // ) => Effect.Effect<UpdateVoteProjectReturns, Error>;
+    readonly createUnit: (
+        args: CreateVoteUnitArgs,
+    ) => Effect.Effect<CreateVoteUnitReturns, Error>;
+    readonly updateUnitLabel: (
+        args: UpdateVoteUnitLabelArgs,
+    ) => Effect.Effect<UpdateVoteUnitLabelReturn, Error>;
     // readonly duplicate: (
     //     args: DuplicateVoteProjectArgs,
     // ) => Effect.Effect<DuplicateVoteProjectReturns, Error>;

@@ -7,6 +7,8 @@ import {
     CreateVoteProjectArgs,
     CreateVoteProjectReturns,
 } from "@/domain/vote/rpcs/CreateVoteProject";
+import { CreateVoteUnitReturns } from "@/domain/vote/rpcs/CreateVoteUnit";
+import { UpdateVoteUnitLabelReturn } from "@/domain/vote/rpcs/UpdateVoteUnitLabel";
 import { supabase } from "@/lib/supabase";
 import { queryAndDecode } from "@/utils/api";
 
@@ -55,20 +57,34 @@ export const VoteSupabase = Layer.succeed(
                     ),
                 CreateVoteProjectReturns,
             ),
-        // update: (args) =>
-        //     queryAndDecode(
-        //         () =>
-        //             supabase.rpc(
-        //                 "update_vote_project",
-        //                 // 要求される型に readonly がついておらず渡すことができないため、
-        //                 // encodeSync を通したうえで any を使っています。
-        //                 Schema.encodeSync(
-        //                     UpdateVoteProjectArgsSchema,
-        //                     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        //                 )(args) as any,
-        //             ),
-        //         UpdateVoteProjectReturnsSchema,
-        //     ),
+        createUnit: (args) =>
+            queryAndDecode(
+                () =>
+                    supabase
+                        .from("endurance_units")
+                        .insert({
+                            project_id: args.project_id,
+                            position: args.position,
+                            label: args.label,
+                            target_count: 0,
+                        })
+                        .select(
+                            "id, project_id, position, label, current_count",
+                        )
+                        .single(),
+                CreateVoteUnitReturns,
+            ),
+        updateUnitLabel: (args) =>
+            queryAndDecode(
+                () =>
+                    supabase
+                        .from("endurance_units")
+                        .update({ label: args.label })
+                        .eq("id", args.id)
+                        .select("id, label")
+                        .single(),
+                UpdateVoteUnitLabelReturn,
+            ),
         // duplicate: (args) =>
         //     queryAndDecode(
         //         () =>
