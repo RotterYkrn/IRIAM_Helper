@@ -1,10 +1,10 @@
-import { Chunk, Either, Option, pipe, Schema } from "effect";
+import { Chunk, Either, Option, Order, pipe, Schema } from "effect";
 import { atom } from "jotai";
+import { atomFamily } from "jotai-family";
 
 import type { EditState } from "../types";
 
 import {
-    EnduranceUnitIdSchema,
     EnduranceUnitLabelSchema,
     type EnduranceUnitId,
     type EnduranceUnitLabel,
@@ -18,8 +18,6 @@ export type EditVoteUnit = {
     id: EnduranceUnitId;
     position: EnduranceUnitPosition;
     label: LabelState;
-
-    isNew: boolean;
 };
 
 export const editVoteUnitsAtom = atom<Chunk.Chunk<EditVoteUnit>>(Chunk.empty());
@@ -37,7 +35,6 @@ export const initVoteUnitsAtom = atom(
                     valid: Option.some(action.label),
                     error: null,
                 },
-                isNew: false,
             })),
         );
     },
@@ -74,30 +71,52 @@ export const validNewLabelAtom = atom((get) =>
     pipe(baseNewLabelAtom, get, (state) => state.valid, Option.getOrNull),
 );
 
-export const createVoteUnitAtom = atom(null, (_, set, input: string) => {
-    set(editVoteUnitsAtom, (prev) =>
-        Chunk.append(prev, {
-            id: EnduranceUnitIdSchema.make(crypto.randomUUID()),
-            position: prev.length,
-            label: pipe(
-                input,
-                Schema.decodeEither(EnduranceUnitLabelSchema),
-                (result) => ({
-                    input,
-                    valid: Option.getRight(result),
-                    error: Either.isLeft(result) ? result.left.message : null,
-                }),
+export const updateVoteLabelAtom = atomFamily((id: EnduranceUnitId) =>
+    atom(
+        (get) =>
+            pipe(
+                editVoteUnitsAtom,
+                get,
+                Chunk.findFirst((u) => u.id === id),
+                Option.map((u) => u.label),
+                Option.getOrNull,
             ),
-            isNew: true,
-        }),
-    );
-});
+        (_, set, input: string) => {
+            set(editVoteUnitsAtom, (prev) =>
+                Chunk.map(prev, (u) =>
+                    u.id === id
+                        ? pipe(
+                              input,
+                              Schema.decodeEither(EnduranceUnitLabelSchema),
+                              (result) => ({
+                                  ...u,
+                                  label: {
+                                      input,
+                                      valid: Option.getRight(result),
+                                      error: Either.isLeft(result)
+                                          ? result.left.message
+                                          : null,
+                                  },
+                              }),
+                          )
+                        : u,
+                ),
+            );
+        },
+    ),
+);
 
 export const deleteVoteUnitAtom = atom(null, (_, set, id: EnduranceUnitId) => {
     set(editVoteUnitsAtom, (prev) =>
         pipe(
             prev,
             Chunk.filter((action) => action.id !== id),
+            Chunk.sort(
+                Order.mapInput(
+                    Order.number,
+                    (unit: EditVoteUnit) => unit.position,
+                ),
+            ),
             Chunk.map((action, i) => ({
                 ...action,
                 position: i,
@@ -105,33 +124,6 @@ export const deleteVoteUnitAtom = atom(null, (_, set, id: EnduranceUnitId) => {
         ),
     );
 });
-
-export const editVoteLabelAtom = atom(
-    null,
-    (_, set, id: EnduranceUnitId, input: string) => {
-        set(editVoteUnitsAtom, (prev) =>
-            Chunk.map(prev, (action) =>
-                action.id === id
-                    ? pipe(
-                          input,
-                          Schema.decodeEither(EnduranceUnitLabelSchema),
-                          (result) => ({
-                              ...action,
-                              label: {
-                                  ...action.label,
-                                  input,
-                                  valid: Option.getRight(result),
-                                  error: Either.isLeft(result)
-                                      ? result.left.message
-                                      : null,
-                              },
-                          }),
-                      )
-                    : action,
-            ),
-        );
-    },
-);
 
 export const moveVoteUnitPositionAtom = atom(
     null,
@@ -169,7 +161,7 @@ export const validVoteUnitsAtom = atom((get) =>
         get(editVoteUnitsAtom),
         Chunk.map((action) =>
             Option.all({
-                id: Option.some(action.isNew ? null : action.id),
+                id: Option.some(action.id),
                 position: Option.some(action.position),
                 label: action.label.valid,
             }),

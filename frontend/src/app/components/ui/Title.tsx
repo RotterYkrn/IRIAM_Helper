@@ -58,8 +58,8 @@ const Title = ({ id, title }: Props) => {
                 value={titleState.input}
                 disabled={updateTitle.isPending}
                 onBlur={handleUpdateTitle}
-                className={`text-3xl font-bold w-120
-                    ${updateTitle.isPending ? "cursor-wait" : ""}`}
+                className="text-3xl font-bold w-120"
+                autoFocus
             />
         );
     }

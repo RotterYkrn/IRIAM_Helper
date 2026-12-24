@@ -81,7 +81,7 @@ export const VoteSupabase = Layer.succeed(
                         .from("endurance_units")
                         .update({ label: args.label })
                         .eq("id", args.id)
-                        .select("id, label")
+                        .select("id, project_id, label")
                         .single(),
                 UpdateVoteUnitLabelReturn,
             ),

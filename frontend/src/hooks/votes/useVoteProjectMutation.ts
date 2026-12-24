@@ -66,7 +66,7 @@ export const useVoteProjectMutation = () => {
             },
             onSuccess: (data, _vars, _onMutateResult, context) => {
                 context.client.setQueryData<VoteProjectDto>(
-                    ProjectKey.detail(data.id),
+                    ProjectKey.detail(data.project_id),
                     (old) =>
                         old && {
                             ...old,

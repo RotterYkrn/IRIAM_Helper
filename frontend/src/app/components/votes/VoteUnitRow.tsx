@@ -1,11 +1,15 @@
+import { Option } from "effect";
+import { useAtom } from "jotai";
 import { ArrowDown, ArrowUp, Pencil, Trash } from "lucide-react";
 import { useState } from "react";
 
 import InputField from "../ui/InputField";
 
+import { updateVoteLabelAtom } from "@/atoms/votes/EditVoteUnitsAtom";
 import { Button } from "@/components/ui/button";
 import { TableCell, TableRow } from "@/components/ui/table";
 import type { VoteUnitDto } from "@/domain/vote/dto/VoteProjectDto";
+import { useVoteProjectMutation } from "@/hooks/votes/useVoteProjectMutation";
 
 const VoteUnitRow = ({
     unit,
@@ -15,6 +19,35 @@ const VoteUnitRow = ({
     length: number;
 }) => {
     const [isEditLabel, setIsEditLabel] = useState(false);
+    const [labelState, setLabelState] = useAtom(updateVoteLabelAtom(unit.id));
+    const { updateUnitLabel } = useVoteProjectMutation();
+
+    if (!labelState) {
+        return null;
+    }
+
+    const handleUpdate = () => {
+        const validLabel = labelState.valid;
+        if (Option.isNone(validLabel)) {
+            return;
+        }
+
+        if (validLabel.value === unit.label) {
+            setIsEditLabel(false);
+        }
+
+        updateUnitLabel.mutate(
+            {
+                id: unit.id,
+                label: validLabel.value,
+            },
+            {
+                onSuccess: () => {
+                    setIsEditLabel(false);
+                },
+            },
+        );
+    };
 
     return (
         <TableRow
@@ -25,10 +58,13 @@ const VoteUnitRow = ({
             <TableCell>
                 {isEditLabel ? (
                     <InputField
-                        value={""}
-                        error={""}
-                        setValue={() => {}}
+                        value={labelState.input}
+                        error={labelState.error}
+                        disabled={updateUnitLabel.isPending}
+                        setValue={setLabelState}
+                        onBlur={handleUpdate}
                         className="text-left"
+                        autoFocus
                     />
                 ) : (
                     <div className="group inline-flex items-end">
