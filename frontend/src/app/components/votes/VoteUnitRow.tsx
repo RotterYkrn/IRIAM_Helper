@@ -8,15 +8,21 @@ import InputField from "../ui/InputField";
 import { updateVoteLabelAtom } from "@/atoms/votes/EditVoteUnitsAtom";
 import { Button } from "@/components/ui/button";
 import { TableCell, TableRow } from "@/components/ui/table";
+import type {
+    EnduranceUnitId,
+    EnduranceUnitLabel,
+} from "@/domain/endurances/tables/EnduranceUnits";
 import type { VoteUnitDto } from "@/domain/vote/dto/VoteProjectDto";
 import { useVoteProjectMutation } from "@/hooks/votes/useVoteProjectMutation";
 
 const VoteUnitRow = ({
     unit,
     length,
+    onDeleteUnit,
 }: {
     unit: VoteUnitDto;
     length: number;
+    onDeleteUnit: (id: EnduranceUnitId, label: EnduranceUnitLabel) => void;
 }) => {
     const [isEditLabel, setIsEditLabel] = useState(false);
     const [labelState, setLabelState] = useAtom(updateVoteLabelAtom(unit.id));
@@ -103,7 +109,7 @@ const VoteUnitRow = ({
                     variant="ghost"
                     size="icon-sm"
                     className="hover:text-white hover:bg-destructive"
-                    // onClick={() => handleDeleteUnit(unit.id)}
+                    onClick={() => onDeleteUnit(unit.id, unit.label)}
                 >
                     <Trash />
                 </Button>

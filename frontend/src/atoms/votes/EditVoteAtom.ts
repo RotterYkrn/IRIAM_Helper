@@ -3,7 +3,7 @@ import { atom } from "jotai";
 
 import { editTitleAtom, validEditTitleAtom } from "../projects/EditTitleAtom";
 
-import { initVoteUnitsAtom, validVoteUnitsAtom } from "./EditVoteUnitsAtom";
+import { initVoteUnitsAtom } from "./EditVoteUnitsAtom";
 
 import type { ProjectTitle } from "@/domain/projects/tables/Project";
 import type { VoteUnitDtoChunk } from "@/domain/vote/dto/VoteProjectDto";
@@ -19,7 +19,7 @@ type EditVoteState = Readonly<{
 const baseEditVoteAtom = atom((get) =>
     Option.all({
         title: get(validEditTitleAtom),
-        units: get(validVoteUnitsAtom),
+        // units: get(validVoteUnitsAtom),
     }),
 );
 

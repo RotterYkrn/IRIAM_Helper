@@ -453,6 +453,9 @@ isOneToOne: false
 "delete_project":
 { Args: { "p_project_id": string }; Returns: string
                            },
+"delete_vote_unit":
+{ Args: { "p_project_id": string,"p_units": (Database["public"]['CompositeTypes']["delete_vote_unit_args_unit"])[] }; Returns: string
+                           },
 "duplicate_endurance_project":
 { Args: { "p_project_id": string }; Returns: {
               "action_count": Database["public"]['CompositeTypes']["dto_endurance_action_count"] | null,
@@ -577,6 +580,8 @@ isOneToOne: false
                         "position": number | null,"gift_id": string | null
                       },"create_unit_args": {
                         "position": number | null,"label": string | null,"target_count": number | null
+                      },"delete_vote_unit_args_unit": {
+                        "id": string | null,"position": number | null
                       },"dto_endurance_action": {
                         "id": string | null,"type": string | null,"position": number | null,"label": string | null,"amount": number | null,"count": number | null
                       },"dto_endurance_action_count": {

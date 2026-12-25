@@ -3,8 +3,14 @@ import { Chunk, Effect } from "effect";
 
 import { ProjectKey } from "../query-keys/projects";
 
-import { ProjectTitleSchema } from "@/domain/projects/tables/Project";
-import type { VoteProjectDto } from "@/domain/vote/dto/VoteProjectDto";
+import {
+    ProjectTitleSchema,
+    type ProjectId,
+} from "@/domain/projects/tables/Project";
+import type {
+    VoteProjectDto,
+    VoteUnitDtoChunk,
+} from "@/domain/vote/dto/VoteProjectDto";
 import type { CreateVoteUnitArgs } from "@/domain/vote/rpcs/CreateVoteUnit";
 import type { UpdateVoteUnitLabelArgs } from "@/domain/vote/rpcs/UpdateVoteUnitLabel";
 import { runEffectWithThrow } from "@/lib/utils";
@@ -50,7 +56,7 @@ export const useVoteProjectMutation = () => {
                         },
                 );
                 context.client.invalidateQueries({
-                    queryKey: ProjectKey.detail(data.id),
+                    queryKey: ProjectKey.detail(data.project_id),
                 });
             },
         }),
@@ -78,7 +84,36 @@ export const useVoteProjectMutation = () => {
                         },
                 );
                 context.client.invalidateQueries({
-                    queryKey: ProjectKey.detail(data.id),
+                    queryKey: ProjectKey.detail(data.project_id),
+                });
+            },
+        }),
+        deleteUnit: useMutation({
+            mutationFn: async (args: {
+                project_id: ProjectId;
+                units: VoteUnitDtoChunk;
+            }) => {
+                const result = await runEffectWithThrow(
+                    Effect.gen(function* () {
+                        const repository = yield* VoteRepository;
+                        return yield* repository.deleteUnit(args);
+                    }),
+                );
+                return result;
+            },
+            onMutate: (vars, context) => {
+                context.client.setQueryData<VoteProjectDto>(
+                    ProjectKey.detail(vars.project_id),
+                    (old) =>
+                        old && {
+                            ...old,
+                            units: vars.units,
+                        },
+                );
+            },
+            onSettled: (data, _err, vars, _onMutateResult, context) => {
+                context.client.invalidateQueries({
+                    queryKey: ProjectKey.detail(data || vars.project_id),
                 });
             },
         }),

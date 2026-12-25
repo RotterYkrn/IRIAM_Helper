@@ -8,6 +8,10 @@ import {
     CreateVoteProjectReturns,
 } from "@/domain/vote/rpcs/CreateVoteProject";
 import { CreateVoteUnitReturns } from "@/domain/vote/rpcs/CreateVoteUnit";
+import {
+    DeleteVoteUnitArgs,
+    DeleteVoteUnitReturns,
+} from "@/domain/vote/rpcs/DeleteVoteUnit";
 import { UpdateVoteUnitLabelReturn } from "@/domain/vote/rpcs/UpdateVoteUnitLabel";
 import { supabase } from "@/lib/supabase";
 import { queryAndDecode } from "@/utils/api";
@@ -84,6 +88,20 @@ export const VoteSupabase = Layer.succeed(
                         .select("id, project_id, label")
                         .single(),
                 UpdateVoteUnitLabelReturn,
+            ),
+        deleteUnit: (args) =>
+            queryAndDecode(
+                () =>
+                    supabase.rpc(
+                        "delete_vote_unit",
+                        // 要求される型に readonly がついておらず渡すことができないため、
+                        // encodeSync を通したうえで any を使っています。
+                        Schema.encodeSync(
+                            DeleteVoteUnitArgs,
+                            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                        )(args) as any,
+                    ),
+                DeleteVoteUnitReturns,
             ),
         // duplicate: (args) =>
         //     queryAndDecode(

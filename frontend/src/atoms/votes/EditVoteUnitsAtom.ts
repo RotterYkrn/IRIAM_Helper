@@ -10,15 +10,17 @@ import {
     type EnduranceUnitLabel,
     type EnduranceUnitPosition,
 } from "@/domain/endurances/tables/EnduranceUnits";
-import type { VoteUnitDtoChunk } from "@/domain/vote/dto/VoteProjectDto";
+import type {
+    VoteUnitDto,
+    VoteUnitDtoChunk,
+} from "@/domain/vote/dto/VoteProjectDto";
 
 type LabelState = EditState<EnduranceUnitLabel>;
 
-export type EditVoteUnit = {
-    id: EnduranceUnitId;
-    position: EnduranceUnitPosition;
-    label: LabelState;
-};
+export type EditVoteUnit = Omit<VoteUnitDto, "label"> &
+    Readonly<{
+        label: LabelState;
+    }>;
 
 export const editVoteUnitsAtom = atom<Chunk.Chunk<EditVoteUnit>>(Chunk.empty());
 
@@ -27,12 +29,11 @@ export const initVoteUnitsAtom = atom(
     (_, set, initialUnits: VoteUnitDtoChunk) => {
         set(
             editVoteUnitsAtom,
-            Chunk.map(initialUnits, (action) => ({
-                id: action.id,
-                position: action.position,
+            Chunk.map(initialUnits, (u) => ({
+                ...u,
                 label: {
-                    input: action.label,
-                    valid: Option.some(action.label),
+                    input: u.label,
+                    valid: Option.some(u.label),
                     error: null,
                 },
             })),
@@ -110,19 +111,18 @@ export const deleteVoteUnitAtom = atom(null, (_, set, id: EnduranceUnitId) => {
     set(editVoteUnitsAtom, (prev) =>
         pipe(
             prev,
-            Chunk.filter((action) => action.id !== id),
+            Chunk.filter((u) => u.id !== id),
             Chunk.sort(
-                Order.mapInput(
-                    Order.number,
-                    (unit: EditVoteUnit) => unit.position,
-                ),
+                Order.mapInput(Order.number, (u: EditVoteUnit) => u.position),
             ),
-            Chunk.map((action, i) => ({
-                ...action,
+            Chunk.map((u, i) => ({
+                ...u,
                 position: i,
             })),
         ),
     );
+
+    updateVoteLabelAtom.remove(id);
 });
 
 export const moveVoteUnitPositionAtom = atom(
@@ -159,11 +159,12 @@ export const moveVoteUnitPositionAtom = atom(
 export const validVoteUnitsAtom = atom((get) =>
     pipe(
         get(editVoteUnitsAtom),
-        Chunk.map((action) =>
+        Chunk.map((u) =>
             Option.all({
-                id: Option.some(action.id),
-                position: Option.some(action.position),
-                label: action.label.valid,
+                id: Option.some(u.id),
+                position: Option.some(u.position),
+                label: u.label.valid,
+                current_count: Option.some(u.current_count),
             }),
         ),
         (units) => (Chunk.isEmpty(units) ? Chunk.make(Option.none()) : units),
@@ -172,5 +173,6 @@ export const validVoteUnitsAtom = atom((get) =>
         Option.flatMap((units) =>
             Chunk.isEmpty(units) ? Option.none() : Option.some(units),
         ),
+        Option.getOrNull,
     ),
 );

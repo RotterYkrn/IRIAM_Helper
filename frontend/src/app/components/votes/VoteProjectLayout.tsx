@@ -1,4 +1,4 @@
-import { Chunk } from "effect";
+import { Chunk, Order, pipe } from "effect";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { Loader2, SendHorizonal } from "lucide-react";
 import { useEffectEvent, useLayoutEffect } from "react";
@@ -24,16 +24,23 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table";
-import type { EnduranceUnitId } from "@/domain/endurances/tables/EnduranceUnits";
-import type { VoteProjectDto } from "@/domain/vote/dto/VoteProjectDto";
+import type {
+    EnduranceUnitId,
+    EnduranceUnitLabel,
+} from "@/domain/endurances/tables/EnduranceUnits";
+import type {
+    VoteProjectDto,
+    VoteUnitDto,
+} from "@/domain/vote/dto/VoteProjectDto";
 import { useVoteProjectMutation } from "@/hooks/votes/useVoteProjectMutation";
+import { errorToast } from "@/utils/toast";
 
 type Props = {
     data: VoteProjectDto;
 };
 
 const VoteProjectLayout = ({ data }: Props) => {
-    const { createUnit } = useVoteProjectMutation();
+    const { createUnit, deleteUnit } = useVoteProjectMutation();
 
     const initEditUnits = useSetAtom(initEditVoteAtom);
     const [newLabel, setNewLabel] = useAtom(newLabelAtom);
@@ -78,6 +85,36 @@ const VoteProjectLayout = ({ data }: Props) => {
             e.preventDefault();
             handleAddUnit();
         }
+    };
+
+    const onDeleteUnit = (id: EnduranceUnitId, label: EnduranceUnitLabel) => {
+        if (!confirm(`${label}を削除しますか？`)) {
+            return;
+        }
+
+        const deletedUnits = pipe(
+            units,
+            Chunk.filter((u) => u.id !== id),
+            Chunk.sort(
+                Order.mapInput(Order.number, (u: VoteUnitDto) => u.position),
+            ),
+            Chunk.map((u, i) => ({
+                ...u,
+                position: i,
+            })),
+        );
+
+        deleteUnit.mutate(
+            {
+                project_id: data.id,
+                units: deletedUnits,
+            },
+            {
+                onError: () => {
+                    errorToast(`${label}を削除できませんでした。`);
+                },
+            },
+        );
     };
 
     const handleMoveUnit = (id: EnduranceUnitId, newPosition: number) => {
@@ -165,6 +202,7 @@ const VoteProjectLayout = ({ data }: Props) => {
                                         key={unit.id}
                                         unit={unit}
                                         length={units.length}
+                                        onDeleteUnit={onDeleteUnit}
                                     />
                                 ))
                             ) : (
