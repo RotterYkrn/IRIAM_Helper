@@ -117,5 +117,34 @@ export const useVoteProjectMutation = () => {
                 });
             },
         }),
+        moveUnitPosition: useMutation({
+            mutationFn: async (args: {
+                project_id: ProjectId;
+                units: VoteUnitDtoChunk;
+            }) => {
+                const result = await runEffectWithThrow(
+                    Effect.gen(function* () {
+                        const repository = yield* VoteRepository;
+                        return yield* repository.moveUnitPosition(args);
+                    }),
+                );
+                return result;
+            },
+            onMutate: (vars, context) => {
+                context.client.setQueryData<VoteProjectDto>(
+                    ProjectKey.detail(vars.project_id),
+                    (old) =>
+                        old && {
+                            ...old,
+                            units: vars.units,
+                        },
+                );
+            },
+            onSettled: (data, _err, vars, _onMutateResult, context) => {
+                context.client.invalidateQueries({
+                    queryKey: ProjectKey.detail(data || vars.project_id),
+                });
+            },
+        }),
     };
 };

@@ -519,6 +519,9 @@ isOneToOne: false
 "log_multi_endurance_action_history":
 { Args: { "p_action_count": number,"p_project_id": string,"p_unit_id": string }; Returns: string
                            },
+"move_vote_unit_position":
+{ Args: { "p_project_id": string,"p_units": (Database["public"]['CompositeTypes']["move_vote_unit_position_args_unit"])[] }; Returns: string
+                           },
 "update_endurance_project_new":
 { Args: { "p_project_id": string,"p_rescue_actions": (Database["public"]['CompositeTypes']["update_endurance_action_args"])[],"p_sabotage_actions": (Database["public"]['CompositeTypes']["update_endurance_action_args"])[],"p_target_count": number,"p_title": string,"p_unit_id": string }; Returns: {
               "action_count": Database["public"]['CompositeTypes']["dto_endurance_action_count"] | null,
@@ -592,6 +595,8 @@ isOneToOne: false
                         "id": string | null,"position": number | null,"gift": Database["public"]['Views']["gifts_dto"]['Row'] | null,"target_count": number | null,"current_count": number | null
                       },"dto_multi_endurance_unit": {
                         "id": string | null,"position": number | null,"label": string | null,"target_count": number | null,"current_count": number | null
+                      },"move_vote_unit_position_args_unit": {
+                        "id": string | null,"position": number | null
                       },"update_endurance_action_args": {
                         "id": string | null,"position": number | null,"label": string | null,"amount": number | null
                       },"update_gift_category_unit_args": {

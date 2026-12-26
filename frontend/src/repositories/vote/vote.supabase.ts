@@ -12,6 +12,10 @@ import {
     DeleteVoteUnitArgs,
     DeleteVoteUnitReturns,
 } from "@/domain/vote/rpcs/DeleteVoteUnit";
+import {
+    MoveVoteUnitPositionArgs,
+    MoveVoteUnitPositionReturns,
+} from "@/domain/vote/rpcs/MoveVoteUnitPosition";
 import { UpdateVoteUnitLabelReturn } from "@/domain/vote/rpcs/UpdateVoteUnitLabel";
 import { supabase } from "@/lib/supabase";
 import { queryAndDecode } from "@/utils/api";
@@ -102,6 +106,20 @@ export const VoteSupabase = Layer.succeed(
                         )(args) as any,
                     ),
                 DeleteVoteUnitReturns,
+            ),
+        moveUnitPosition: (args) =>
+            queryAndDecode(
+                () =>
+                    supabase.rpc(
+                        "move_vote_unit_position",
+                        // 要求される型に readonly がついておらず渡すことができないため、
+                        // encodeSync を通したうえで any を使っています。
+                        Schema.encodeSync(
+                            MoveVoteUnitPositionArgs,
+                            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                        )(args) as any,
+                    ),
+                MoveVoteUnitPositionReturns,
             ),
         // duplicate: (args) =>
         //     queryAndDecode(

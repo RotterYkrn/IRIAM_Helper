@@ -15,6 +15,10 @@ import type {
     DeleteVoteUnitReturns,
 } from "@/domain/vote/rpcs/DeleteVoteUnit";
 import type {
+    MoveVoteUnitPositionArgs,
+    MoveVoteUnitPositionReturns,
+} from "@/domain/vote/rpcs/MoveVoteUnitPosition";
+import type {
     UpdateVoteUnitLabelArgs,
     UpdateVoteUnitLabelReturn,
 } from "@/domain/vote/rpcs/UpdateVoteUnitLabel";
@@ -35,6 +39,9 @@ export interface VoteRepository {
     readonly deleteUnit: (
         args: DeleteVoteUnitArgs,
     ) => Effect.Effect<DeleteVoteUnitReturns, Error>;
+    readonly moveUnitPosition: (
+        args: MoveVoteUnitPositionArgs,
+    ) => Effect.Effect<MoveVoteUnitPositionReturns, Error>;
     // readonly duplicate: (
     //     args: DuplicateVoteProjectArgs,
     // ) => Effect.Effect<DuplicateVoteProjectReturns, Error>;

@@ -16,7 +16,6 @@ SET search_path = public
 as $$
 declare
     v_unit delete_vote_unit_args_unit;
-    -- v_result delete_vote_unit_returns;
 begin
 
     delete from endurance_units
@@ -36,11 +35,6 @@ begin
         where id = v_unit.id
             and project_id = p_project_id;
     end loop;
-
-    -- select *
-    -- into v_result
-    -- from delete_vote_unit_returns
-    -- where project_id = p_project_id;
 
     return p_project_id;
 end;

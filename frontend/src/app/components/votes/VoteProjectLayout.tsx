@@ -1,7 +1,7 @@
 import { Chunk, Order, pipe } from "effect";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { Loader2, SendHorizonal } from "lucide-react";
-import { useEffectEvent, useLayoutEffect } from "react";
+import { useEffectEvent, useLayoutEffect, useRef } from "react";
 
 import ProjectInteractiveContainer from "../projects/containers/ProjectInteractiveContainer";
 import InputField from "../ui/InputField";
@@ -27,6 +27,7 @@ import {
 import type {
     EnduranceUnitId,
     EnduranceUnitLabel,
+    EnduranceUnitPosition,
 } from "@/domain/endurances/tables/EnduranceUnits";
 import type {
     VoteProjectDto,
@@ -40,13 +41,16 @@ type Props = {
 };
 
 const VoteProjectLayout = ({ data }: Props) => {
-    const { createUnit, deleteUnit } = useVoteProjectMutation();
+    const { createUnit, deleteUnit, moveUnitPosition } =
+        useVoteProjectMutation();
 
     const initEditUnits = useSetAtom(initEditVoteAtom);
     const [newLabel, setNewLabel] = useAtom(newLabelAtom);
     const initNewLabel = useSetAtom(initNewLabelAtom);
     const validNewLabel = useAtomValue(validNewLabelAtom);
     const moveUnit = useSetAtom(moveVoteUnitPositionAtom);
+
+    const newLabelFieldRef = useRef<HTMLInputElement>(null);
 
     const initEvent = useEffectEvent(() =>
         initEditUnits({
@@ -75,6 +79,9 @@ const VoteProjectLayout = ({ data }: Props) => {
             {
                 onSuccess: () => {
                     initNewLabel();
+                    requestAnimationFrame(() => {
+                        newLabelFieldRef.current?.focus();
+                    });
                 },
             },
         );
@@ -117,8 +124,38 @@ const VoteProjectLayout = ({ data }: Props) => {
         );
     };
 
-    const handleMoveUnit = (id: EnduranceUnitId, newPosition: number) => {
-        moveUnit(id, newPosition);
+    const onMoveUnitPosition = (
+        id: EnduranceUnitId,
+        newPosition: EnduranceUnitPosition,
+    ) => {
+        const movedUnits = pipe(
+            units,
+            Chunk.toArray,
+            (arr) => {
+                if (newPosition < 0 || newPosition >= arr.length) {
+                    return arr;
+                }
+
+                const index = arr.findIndex((action) => action.id === id);
+                if (index === -1) {
+                    return arr;
+                }
+
+                const [moved] = arr.splice(index, 1);
+                arr.splice(newPosition, 0, moved!);
+                return arr;
+            },
+            Chunk.fromIterable,
+            Chunk.map((action, i) => ({
+                ...action,
+                position: i,
+            })),
+        );
+
+        moveUnitPosition.mutate({
+            project_id: data.id,
+            units: movedUnits,
+        });
     };
 
     return (
@@ -128,6 +165,7 @@ const VoteProjectLayout = ({ data }: Props) => {
         >
             <div className="flex items-center justify-center gap-6">
                 <InputField
+                    ref={newLabelFieldRef}
                     label="投票候補"
                     className="w-50 text-lg px-1"
                     value={newLabel.input}
@@ -136,6 +174,7 @@ const VoteProjectLayout = ({ data }: Props) => {
                     disabled={createUnit.isPending}
                     setValue={(value) => setNewLabel(value)}
                     onKeyDown={handleKeyDown}
+                    autoFocus
                 />
                 <div className="relative pt-4">
                     <Button
@@ -203,6 +242,7 @@ const VoteProjectLayout = ({ data }: Props) => {
                                         unit={unit}
                                         length={units.length}
                                         onDeleteUnit={onDeleteUnit}
+                                        onMoveUnitPosition={onMoveUnitPosition}
                                     />
                                 ))
                             ) : (

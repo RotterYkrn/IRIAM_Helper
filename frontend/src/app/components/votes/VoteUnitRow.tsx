@@ -11,6 +11,7 @@ import { TableCell, TableRow } from "@/components/ui/table";
 import type {
     EnduranceUnitId,
     EnduranceUnitLabel,
+    EnduranceUnitPosition,
 } from "@/domain/endurances/tables/EnduranceUnits";
 import type { VoteUnitDto } from "@/domain/vote/dto/VoteProjectDto";
 import { useVoteProjectMutation } from "@/hooks/votes/useVoteProjectMutation";
@@ -19,10 +20,15 @@ const VoteUnitRow = ({
     unit,
     length,
     onDeleteUnit,
+    onMoveUnitPosition,
 }: {
     unit: VoteUnitDto;
     length: number;
     onDeleteUnit: (id: EnduranceUnitId, label: EnduranceUnitLabel) => void;
+    onMoveUnitPosition: (
+        id: EnduranceUnitId,
+        newPosition: EnduranceUnitPosition,
+    ) => void;
 }) => {
     const [isEditLabel, setIsEditLabel] = useState(false);
     const [labelState, setLabelState] = useAtom(updateVoteLabelAtom(unit.id));
@@ -93,7 +99,9 @@ const VoteUnitRow = ({
                     variant="ghost"
                     size="icon-sm"
                     disabled={unit.position === 0}
-                    // onClick={() => handleMoveUnit(unit.id, unit.position - 1)}
+                    onClick={() =>
+                        onMoveUnitPosition(unit.id, unit.position - 1)
+                    }
                 >
                     <ArrowUp />
                 </Button>
@@ -101,7 +109,9 @@ const VoteUnitRow = ({
                     variant="ghost"
                     size="icon-sm"
                     disabled={unit.position === length - 1}
-                    // onClick={() => handleMoveUnit(unit.id, unit.position + 1)}
+                    onClick={() =>
+                        onMoveUnitPosition(unit.id, unit.position + 1)
+                    }
                 >
                     <ArrowDown />
                 </Button>
