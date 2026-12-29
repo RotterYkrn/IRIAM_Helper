@@ -206,8 +206,8 @@ const VoteProjectLayoutActive = ({ data }: Props) => {
                                 </TableHead>
                                 <TableHead>候補名</TableHead>
                                 <TableHead className="w-24"></TableHead>
+                                <TableHead className="w-15"></TableHead>
                                 <TableHead className="w-10"></TableHead>
-                                <TableHead className="w-5"></TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>

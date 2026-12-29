@@ -121,22 +121,23 @@ const VoteUnitRowActive = ({
                                     type="button"
                                     variant="outline"
                                     size="xs"
-                                    className={`w-8 pr-2.5 gap-0
+                                    className={`w-8 gap-0 tabular-nums
                                         ${plusButtonClass}`}
                                     onClick={handleCount(1)}
                                 >
-                                    <Plus />1
+                                    <Plus className="block shrink-0" />
+                                    <span className="leading-none">1</span>
                                 </Button>
                                 <Button
                                     type="button"
                                     variant="outline"
                                     size="xs"
-                                    className={`w-10 pr-2.5 gap-0
+                                    className={`w-10 pr-2.5 gap-0 tabular-nums
                                         ${plusButtonClass}`}
                                     onClick={handleCount(10)}
                                 >
-                                    <Plus />
-                                    10
+                                    <Plus className="block shrink-0" />
+                                    <span className="leading-none">10</span>
                                 </Button>
                             </div>
                             <div
@@ -147,26 +148,27 @@ const VoteUnitRowActive = ({
                                     type="button"
                                     variant="outline"
                                     size="xs"
-                                    className={`w-8 pr-2.5 gap-0
+                                    className={`w-8 gap-0 tabular-nums
                                         ${minusButtonClass}`}
                                     disabled={minusButtonDisabled}
                                     onClick={handleCount(-1)}
                                 >
-                                    <Minus />1
+                                    <Minus className="block shrink-0" />
+                                    <span className="leading-none">1</span>
                                 </Button>
                                 <Button
                                     type="button"
                                     variant="outline"
                                     size="xs"
-                                    className={`w-10 pr-2.5 gap-0
+                                    className={`w-10 pr-2.5 gap-0 tabular-nums
                                         ${minusButtonClass}`}
                                     disabled={minusButtonDisabled}
                                     onClick={handleCount(
                                         -Math.min(10, unit.current_count),
                                     )}
                                 >
-                                    <Minus />
-                                    10
+                                    <Minus className="block shrink-0" />
+                                    <span className="leading-none">10</span>
                                 </Button>
                             </div>
                         </div>
