@@ -519,6 +519,9 @@ isOneToOne: false
 "log_multi_endurance_action_history":
 { Args: { "p_action_count": number,"p_project_id": string,"p_unit_id": string }; Returns: string
                            },
+"log_vote_count":
+{ Args: { "p_count": number,"p_project_id": string,"p_unit_id": string }; Returns: string
+                           },
 "move_vote_unit_position":
 { Args: { "p_project_id": string,"p_units": (Database["public"]['CompositeTypes']["move_vote_unit_position_args_unit"])[] }; Returns: string
                            },

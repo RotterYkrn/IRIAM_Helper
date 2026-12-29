@@ -15,6 +15,10 @@ import type {
     DeleteVoteUnitReturns,
 } from "@/domain/vote/rpcs/DeleteVoteUnit";
 import type {
+    LogVoteCountArgs,
+    LogVoteCountReturns,
+} from "@/domain/vote/rpcs/LogVoteCount";
+import type {
     MoveVoteUnitPositionArgs,
     MoveVoteUnitPositionReturns,
 } from "@/domain/vote/rpcs/MoveVoteUnitPosition";
@@ -45,9 +49,9 @@ export interface VoteRepository {
     // readonly duplicate: (
     //     args: DuplicateVoteProjectArgs,
     // ) => Effect.Effect<DuplicateVoteProjectReturns, Error>;
-    // readonly logActionHistory: (
-    //     args: LogVoteActionHistoryArgs,
-    // ) => Effect.Effect<LogVoteActionHistoryReturns, Error>;
+    readonly logCount: (
+        args: LogVoteCountArgs,
+    ) => Effect.Effect<LogVoteCountReturns, Error>;
 }
 
 export const VoteRepository = Context.GenericTag<VoteRepository>(

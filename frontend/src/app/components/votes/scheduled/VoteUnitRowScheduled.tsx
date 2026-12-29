@@ -3,7 +3,7 @@ import { useAtom } from "jotai";
 import { ArrowDown, ArrowUp, Pencil, Trash } from "lucide-react";
 import { useState } from "react";
 
-import InputField from "../ui/InputField";
+import InputField from "../../ui/InputField";
 
 import { updateVoteLabelAtom } from "@/atoms/votes/EditVoteUnitsAtom";
 import { Button } from "@/components/ui/button";
@@ -16,7 +16,7 @@ import type {
 import type { VoteUnitDto } from "@/domain/vote/dto/VoteProjectDto";
 import { useVoteProjectMutation } from "@/hooks/votes/useVoteProjectMutation";
 
-const VoteUnitRow = ({
+const VoteUnitRowScheduled = ({
     unit,
     length,
     onDeleteUnit,
@@ -128,4 +128,4 @@ const VoteUnitRow = ({
     );
 };
 
-export default VoteUnitRow;
+export default VoteUnitRowScheduled;

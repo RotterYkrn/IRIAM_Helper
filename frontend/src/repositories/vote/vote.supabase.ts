@@ -13,6 +13,10 @@ import {
     DeleteVoteUnitReturns,
 } from "@/domain/vote/rpcs/DeleteVoteUnit";
 import {
+    LogVoteCountArgs,
+    LogVoteCountReturns,
+} from "@/domain/vote/rpcs/LogVoteCount";
+import {
     MoveVoteUnitPositionArgs,
     MoveVoteUnitPositionReturns,
 } from "@/domain/vote/rpcs/MoveVoteUnitPosition";
@@ -130,14 +134,14 @@ export const VoteSupabase = Layer.succeed(
         //             ),
         //         DuplicateVoteProjectReturnsSchema,
         //     ),
-        // logActionHistory: (args) =>
-        //     queryAndDecode(
-        //         () =>
-        //             supabase.rpc(
-        //                 "log_vote_action_history",
-        //                 Schema.encodeSync(LogVoteActionHistoryArgsSchema)(args),
-        //             ),
-        //         LogVoteActionHistoryReturnsSchema,
-        //     ),
+        logCount: (args) =>
+            queryAndDecode(
+                () =>
+                    supabase.rpc(
+                        "log_vote_count",
+                        Schema.encodeSync(LogVoteCountArgs)(args),
+                    ),
+                LogVoteCountReturns,
+            ),
     }),
 );

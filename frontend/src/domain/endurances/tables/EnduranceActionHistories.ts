@@ -1,8 +1,8 @@
 import { Schema } from "effect";
 
 import {
-    EnduranceActionIdSchema,
     EnduranceActionAmountSchema,
+    EnduranceActionIdSchema,
     EnduranceActionsSchema,
 } from "./EnduranceActions";
 import {
@@ -44,6 +44,8 @@ export const EnduranceActionHistoryTypeSchema = Schema.String.pipe(
 
 /** アクションを行った回数 */
 export const EnduranceActionHistoryActionCountSchema = Schema.Int;
+export type EnduranceActionHistoryActionCount =
+    typeof EnduranceActionHistoryActionCountSchema.Type;
 
 /** {@link EnduranceActionHistoriesSchema} */
 export type EnduranceActionHistories = Readonly<{

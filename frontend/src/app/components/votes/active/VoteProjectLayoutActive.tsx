@@ -3,15 +3,14 @@ import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { Loader2, SendHorizonal } from "lucide-react";
 import { useEffectEvent, useLayoutEffect, useRef } from "react";
 
-import ProjectInteractiveContainer from "../projects/containers/ProjectInteractiveContainer";
-import InputField from "../ui/InputField";
+import ProjectInteractiveContainer from "../../projects/containers/ProjectInteractiveContainer";
+import InputField from "../../ui/InputField";
 
-import VoteUnitRow from "./VoteUnitRow";
+import VoteUnitRowActive from "./VoteUnitRowActive";
 
 import { initEditVoteAtom } from "@/atoms/votes/EditVoteAtom";
 import {
     initNewLabelAtom,
-    moveVoteUnitPositionAtom,
     newLabelAtom,
     validNewLabelAtom,
 } from "@/atoms/votes/EditVoteUnitsAtom";
@@ -24,10 +23,10 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table";
+import type { EnduranceActionHistoryActionCount } from "@/domain/endurances/tables/EnduranceActionHistories";
 import type {
     EnduranceUnitId,
     EnduranceUnitLabel,
-    EnduranceUnitPosition,
 } from "@/domain/endurances/tables/EnduranceUnits";
 import type {
     VoteProjectDto,
@@ -40,15 +39,13 @@ type Props = {
     data: VoteProjectDto;
 };
 
-const VoteProjectLayout = ({ data }: Props) => {
-    const { createUnit, deleteUnit, moveUnitPosition } =
-        useVoteProjectMutation();
+const VoteProjectLayoutActive = ({ data }: Props) => {
+    const { createUnit, deleteUnit, logCount } = useVoteProjectMutation();
 
     const initEditUnits = useSetAtom(initEditVoteAtom);
     const [newLabel, setNewLabel] = useAtom(newLabelAtom);
     const initNewLabel = useSetAtom(initNewLabelAtom);
     const validNewLabel = useAtomValue(validNewLabelAtom);
-    const moveUnit = useSetAtom(moveVoteUnitPositionAtom);
 
     const newLabelFieldRef = useRef<HTMLInputElement>(null);
 
@@ -124,37 +121,14 @@ const VoteProjectLayout = ({ data }: Props) => {
         );
     };
 
-    const onMoveUnitPosition = (
-        id: EnduranceUnitId,
-        newPosition: EnduranceUnitPosition,
+    const onCount = (
+        unit_id: EnduranceUnitId,
+        count: EnduranceActionHistoryActionCount,
     ) => {
-        const movedUnits = pipe(
-            units,
-            Chunk.toArray,
-            (arr) => {
-                if (newPosition < 0 || newPosition >= arr.length) {
-                    return arr;
-                }
-
-                const index = arr.findIndex((action) => action.id === id);
-                if (index === -1) {
-                    return arr;
-                }
-
-                const [moved] = arr.splice(index, 1);
-                arr.splice(newPosition, 0, moved!);
-                return arr;
-            },
-            Chunk.fromIterable,
-            Chunk.map((action, i) => ({
-                ...action,
-                position: i,
-            })),
-        );
-
-        moveUnitPosition.mutate({
+        logCount.mutate({
             project_id: data.id,
-            units: movedUnits,
+            unit_id,
+            count,
         });
     };
 
@@ -231,18 +205,19 @@ const VoteProjectLayout = ({ data }: Props) => {
                                     </div>
                                 </TableHead>
                                 <TableHead>候補名</TableHead>
-                                <TableHead className="w-15 text-center"></TableHead>
+                                <TableHead className="w-24"></TableHead>
+                                <TableHead className="w-10"></TableHead>
+                                <TableHead className="w-5"></TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
                             {Chunk.isNonEmpty(units) ? (
                                 Chunk.map(units, (unit) => (
-                                    <VoteUnitRow
+                                    <VoteUnitRowActive
                                         key={unit.id}
                                         unit={unit}
-                                        length={units.length}
                                         onDeleteUnit={onDeleteUnit}
-                                        onMoveUnitPosition={onMoveUnitPosition}
+                                        onCount={onCount}
                                     />
                                 ))
                             ) : (
@@ -263,4 +238,4 @@ const VoteProjectLayout = ({ data }: Props) => {
     );
 };
 
-export default VoteProjectLayout;
+export default VoteProjectLayoutActive;

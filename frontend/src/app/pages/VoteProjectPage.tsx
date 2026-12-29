@@ -1,6 +1,8 @@
+import { Match } from "effect";
 import { Provider } from "jotai";
 
-import VoteProjectLayout from "../components/votes/VoteProjectLayout";
+import VoteProjectLayoutActive from "../components/votes/active/VoteProjectLayoutActive";
+import VoteProjectLayoutScheduled from "../components/votes/scheduled/VoteProjectLayoutScheduled";
 
 import { ProjectProvider } from "@/contexts/projects/ProjectProvider";
 import { useProjectId } from "@/hooks/projects/useProjectId";
@@ -23,10 +25,27 @@ const VoteProjectPage = () => {
     return (
         <Provider>
             <ProjectProvider projectId={projectId}>
-                <VoteProjectLayout
-                    key={data.id}
-                    data={data}
-                />
+                {Match.value(data.status).pipe(
+                    Match.when("scheduled", () => (
+                        <VoteProjectLayoutScheduled
+                            key={data.id}
+                            data={data}
+                        />
+                    )),
+                    Match.when("active", () => (
+                        <VoteProjectLayoutActive
+                            key={data.id}
+                            data={data}
+                        />
+                    )),
+                    Match.when("finished", () => (
+                        <VoteProjectLayoutScheduled
+                            key={data.id}
+                            data={data}
+                        />
+                    )),
+                    Match.exhaustive,
+                )}
             </ProjectProvider>
         </Provider>
     );

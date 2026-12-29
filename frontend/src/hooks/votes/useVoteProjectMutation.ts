@@ -12,6 +12,7 @@ import type {
     VoteUnitDtoChunk,
 } from "@/domain/vote/dto/VoteProjectDto";
 import type { CreateVoteUnitArgs } from "@/domain/vote/rpcs/CreateVoteUnit";
+import type { LogVoteCountArgs } from "@/domain/vote/rpcs/LogVoteCount";
 import type { UpdateVoteUnitLabelArgs } from "@/domain/vote/rpcs/UpdateVoteUnitLabel";
 import { runEffectWithThrow } from "@/lib/utils";
 import { VoteRepository } from "@/repositories/vote/vote.repository";
@@ -143,6 +144,40 @@ export const useVoteProjectMutation = () => {
             onSettled: (data, _err, vars, _onMutateResult, context) => {
                 context.client.invalidateQueries({
                     queryKey: ProjectKey.detail(data || vars.project_id),
+                });
+            },
+        }),
+        logCount: useMutation({
+            mutationFn: async (args: LogVoteCountArgs) => {
+                const result = await runEffectWithThrow(
+                    Effect.gen(function* () {
+                        const repository = yield* VoteRepository;
+                        return yield* repository.logCount(args);
+                    }),
+                );
+                return result;
+            },
+            onMutate: (vars, context) => {
+                context.client.setQueryData<VoteProjectDto>(
+                    ProjectKey.detail(vars.project_id),
+                    (old) =>
+                        old && {
+                            ...old,
+                            units: Chunk.map(old.units, (u) =>
+                                u.id === vars.unit_id
+                                    ? {
+                                          ...u,
+                                          current_count:
+                                              u.current_count + vars.count,
+                                      }
+                                    : u,
+                            ),
+                        },
+                );
+            },
+            onSuccess: (data, _vars, _onMutateResult, context) => {
+                context.client.invalidateQueries({
+                    queryKey: ProjectKey.detail(data),
                 });
             },
         }),
